@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zano Zarcanum Staking &amp; Yield Simulator</title>
+  <style>
+    :root {
+      --bg-main: #060a12;
+      --bg-card: #0d1424;
+      --bg-input: #080d18;
+      --border: #1e293b;
+      --border-active: #00e5ff;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --cyan: #00e5ff;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #111d36 0%, var(--bg-main) 65%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--cyan);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    h1 {
+      font-size: clamp(24px, 4vw, 35px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      max-width: 680px;
+      margin: 0 auto 16px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 229, 255, 0.1);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    label span {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--border-active);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .toggle-box input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .metric-title {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .prob-bar-group {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .prob-row {
+      margin-bottom: 10px;
+    }
+
+    .prob-row:last-child { margin-bottom: 0; }
+
+    .prob-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .track {
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .utxo-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 12.5px;
+    }
+
+    .utxo-box strong {
+      color: var(--emerald);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .info-card h3 {
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="pill"><span class="pill-dot"></span> Zarcanum Hidden-Amount PoS Consensus</div>
+      <h1>Zano Zarcanum Staking Simulator</h1>
+      <p class="subtitle">
+        Model Zarcanum Proof-of-Stake yields, Poisson block discovery intervals, Solo vs. Pool net returns, and optimal UTXO splitting without revealing on-chain balances.
+      </p>
+      <div class="presets">
+        <button class="preset-btn" onclick="setStake(500)">Starter: 500 ZANO</button>
+        <button class="preset-btn" onclick="setStake(2500)">Node Operator: 2,500 ZANO</button>
+        <button class="preset-btn" onclick="setStake(10000)">Validator: 10,000 ZANO</button>
+        <button class="preset-btn" onclick="setStake(50000)">Whale UTXO: 50,000 ZANO</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT PANEL: INPUTS -->
+      <div class="card">
+        <div class="card-header">
+          <span>Staking Parameters</span>
+          <span style="font-size:12px; color:var(--cyan);">720 PoS Blocks / Day</span>
+        </div>
+
+        <div class="field">
+          <label>Your Staked Balance <span>ZANO</span></label>
+          <input id="userStake" type="number" min="1" step="any" value="2500" oninput="recalc()" />
+        </div>
+
+        <div class="field">
+          <label>Active Network PoS Stake <span id="netStakeLabel">4,500,000 ZANO</span></label>
+          <input id="networkStake" type="range" min="1000000" max="12000000" step="100000" value="4500000" oninput="recalc()" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Projection Horizon</label>
+            <select id="horizonMonths" onchange="recalc()">
+              <option value="1">1 Month (30 Days)</option>
+              <option value="6">6 Months (180 Days)</option>
+              <option value="12" selected>1 Year (365 Days)</option>
+              <option value="36">3 Years (1,095 Days)</option>
+              <option value="60">5 Years (1,825 Days)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Staking Pool Fee <span>For Pool Compare</span></label>
+            <input id="poolFee" type="number" min="0" max="50" step="0.5" value="5" oninput="recalc()" />
+          </div>
+        </div>
+
+        <div class="toggle-box">
+          <span>Auto-Compound Earned Block Rewards</span>
+          <input id="autoCompound" type="checkbox" checked onchange="recalc()" />
+        </div>
+
+        <div class="utxo-box" id="utxoAdvice">
+          <strong>UTXO Split Recommendation: 5 UTXOs (~500 ZANO each)</strong>
+          Splitting your balance into multiple UTXOs prevents a single winning stake output from temporarily locking 100% of your staking weight during block maturity.
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: RESULTS -->
+      <div class="card">
+        <div class="card-header">
+          <span>Zarcanum Yield &amp; Block Probability</span>
+          <span id="shareBadge" style="font-size:12px; color:var(--emerald);">0.0556% Network Weight</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-title">Estimated Effective Yield</div>
+            <div class="metric-val" id="apyVal">6.01% APY</div>
+            <div class="metric-sub" id="aprSub">5.84% Base APR (1 ZANO/block)</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-title">Mean Time Between Solo Blocks</div>
+            <div class="metric-val" id="blockTimeVal">2.50 Days</div>
+            <div class="metric-sub" id="blocksYearSub">~146.0 PoS blocks / year</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-title">Projected Solo Rewards</div>
+            <div class="metric-val" id="soloRewardVal">+150.25 ZANO</div>
+            <div class="metric-sub" id="soloFinalVal">Final: 2,650.25 ZANO</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-title">Projected Pool Rewards (Net)</div>
+            <div class="metric-val" style="color:var(--emerald);" id="poolRewardVal">+142.74 ZANO</div>
+            <div class="metric-sub" id="poolSub">Steady daily payouts (-5% fee)</div>
+          </div>
+        </div>
+
+        <div class="prob-bar-group">
+          <div style="font-size:12px; font-weight:700; margin-bottom:8px; color:#cbd5e1;">
+            Solo Block Discovery Probability (Poisson Distribution)
+          </div>
+          <div class="prob-row">
+            <div class="prob-meta"><span>Within 24 Hours</span><strong id="prob24h">32.9%</strong></div>
+            <div class="track"><div id="bar24h" class="fill" style="width:32.9%"></div></div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-meta"><span>Within 7 Days</span><strong id="prob7d">93.9%</strong></div>
+            <div class="track"><div id="bar7d" class="fill" style="width:93.9%"></div></div>
+          </div>
+          <div class="prob-row">
+            <div class="prob-meta"><span>Within 30 Days</span><strong id="prob30d">99.9%</strong></div>
+            <div class="track"><div id="bar30d" class="fill" style="width:99.9%"></div></div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <svg id="growthChart" viewBox="0 0 540 135" width="100%" height="135"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARISON TABLE -->
+    <div class="card">
+      <div class="card-header">
+        <span>Solo Staking vs. Pool Staking Breakdown</span>
+        <span style="font-size:12px; color:var(--text-secondary);">Hybrid PoW/PoS (50% PoS Share)</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Timeframe</th>
+            <th>Expected Blocks</th>
+            <th>Solo Staking (0% Fee)</th>
+            <th>Pool Staking (Net)</th>
+            <th>Payout Variance</th>
+          </tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>1. Hidden Stake Amounts</h3>
+        Unlike transparent PoS chains where validators expose their wallet balances, Zarcanum uses Pedersen commitments and Bulletproofs+ so stake weight is proven privately.
+      </div>
+      <div class="info-card">
+        <h3>2. Hybrid PoW / PoS Security</h3>
+        Zano alternates between Proof-of-Work (~720 blocks/day) and Zarcanum Proof-of-Stake (~720 blocks/day), each rewarding 1 ZANO per block.
+      </div>
+      <div class="info-card">
+        <h3>3. Why UTXO Splitting Matters</h3>
+        When a UTXO finds a PoS block, it enters a short maturity cooldown. Dividing funds across 4–10 UTXOs keeps the rest of your balance actively staking.
+      </div>
+    </div>
+
+    <footer>
+      Open-Source Zarcanum Staking Utility for the Zano Ecosystem &bull; 100% Client-Side &bull; MIT License
+    </footer>
+  </div>
+
+  <script>
+    const POS_BLOCKS_PER_DAY = 720; // ~60s block time, 50% PoS share of hybrid consensus
+    const REWARD_PER_BLOCK = 1;   // 1 ZANO per PoS block
+
+    function setStake(amount) {
+      document.getElementById('userStake').value = amount;
+      recalc();
+    }
+
+    function recalc() {
+      const userStake = Math.max(1, parseFloat(document.getElementById('userStake').value) || 0);
+      const netStake = Math.max(100000, parseFloat(document.getElementById('networkStake').value) || 4500000);
+      const months = parseInt(document.getElementById('horizonMonths').value, 10);
+      const poolFeePct = Math.min(50, Math.max(0, parseFloat(document.getElementById('poolFee').value) || 0));
+      const compound = document.getElementById('autoCompound').checked;
+
+      document.getElementById('netStakeLabel').textContent = `${netStake.toLocaleString('en-US')} ZANO`;
+
+      const share = userStake / netStake;
+      document.getElementById('shareBadge').textContent = `${(share * 100).toFixed(4)}% Network Weight`;
+
+      const expectedBlocksPerDay = POS_BLOCKS_PER_DAY * share;
+      const dailyRate = (expectedBlocksPerDay * REWARD_PER_BLOCK) / userStake;
+      const apr = dailyRate * 365;
+      const apy = compound ? (Math.pow(1 + dailyRate, 365) - 1) : apr;
+
+      document.getElementById('apyVal').textContent = `${(apy * 100).toFixed(2)}% ${compound ? 'APY' : 'APR'}`;
+      document.getElementById('aprSub').textContent = `${(apr * 100).toFixed(2)}% Base APR (1 ZANO/block)`;
+
+      const meanDays = expectedBlocksPerDay > 0 ? (1 / expectedBlocksPerDay) : Infinity;
+      let blockTimeText = '';
+      if (meanDays < 1) {
+        blockTimeText = `${(meanDays * 24).toFixed(1)} Hours`;
+      } else if (meanDays > 365) {
+        blockTimeText = `${(meanDays / 365).toFixed(1)} Years`;
+      } else {
+        blockTimeText = `${meanDays.toFixed(2)} Days`;
+      }
+      document.getElementById('blockTimeVal').textContent = blockTimeText;
+      document.getElementById('blocksYearSub').textContent = `~${(expectedBlocksPerDay * 365).toFixed(1)} PoS blocks / year`;
+
+      const totalDays = Math.round((months / 12) * 365);
+      const soloFinal = compound
+        ? userStake * Math.pow(1 + dailyRate, totalDays)
+        : userStake * (1 + dailyRate * totalDays);
+      const soloGain = soloFinal - userStake;
+
+      const netDailyPoolRate = dailyRate * (1 - poolFeePct / 100);
+      const poolFinal = compound
+        ? userStake * Math.pow(1 + netDailyPoolRate, totalDays)
+        : userStake * (1 + netDailyPoolRate * totalDays);
+      const poolGain = poolFinal - userStake;
+
+      document.getElementById('soloRewardVal').textContent = `+${soloGain.toLocaleString('en-US', { maximumFractionDigits: 2 })} ZANO`;
+      document.getElementById('soloFinalVal').textContent = `Final: ${soloFinal.toLocaleString('en-US', { maximumFractionDigits: 2 })} ZANO`;
+      document.getElementById('poolRewardVal').textContent = `+${poolGain.toLocaleString('en-US', { maximumFractionDigits: 2 })} ZANO`;
+      document.getElementById('poolSub').textContent = `Steady payouts (-${poolFeePct}% pool fee)`;
+
+      // Poisson probability: P(X >= 1) = 1 - e^(-lambda)
+      const p24 = (1 - Math.exp(-expectedBlocksPerDay * 1)) * 100;
+      const p7 = (1 - Math.exp(-expectedBlocksPerDay * 7)) * 100;
+      const p30 = (1 - Math.exp(-expectedBlocksPerDay * 30)) * 100;
+
+      document.getElementById('prob24h').textContent = `${p24.toFixed(1)}%`;
+      document.getElementById('bar24h').style.width = `${Math.min(100, p24)}%`;
+      document.getElementById('prob7d').textContent = `${p7.toFixed(1)}%`;
+      document.getElementById('bar7d').style.width = `${Math.min(100, p7)}%`;
+      document.getElementById('prob30d').textContent = `${p30.toFixed(1)}%`;
+      document.getElementById('bar30d').style.width = `${Math.min(100, p30)}%`;
+
+      // UTXO Split Recommendation
+      let recSplits = 1;
+      if (userStake >= 20000) recSplits = 12;
+      else if (userStake >= 5000) recSplits = 8;
+      else if (userStake >= 1000) recSplits = 5;
+      else if (userStake >= 200) recSplits = 3;
+
+      const perUtxo = (userStake / recSplits).toLocaleString('en-US', { maximumFractionDigits: 1 });
+      document.getElementById('utxoAdvice').innerHTML = `
+        <strong>UTXO Split Recommendation: ${recSplits} UTXOs (~${perUtxo} ZANO each)</strong>
+        Dividing your stake into ${recSplits} outputs ensures ${Math.round(((recSplits - 1) / recSplits) * 100)}% of your weight stays active while a winning UTXO undergoes maturity cooldown.
+      `;
+
+      // Table Breakdown
+      const periods = [
+        { label: 'Daily (24h)', days: 1 },
+        { label: 'Weekly (7d)', days: 7 },
+        { label: 'Monthly (30d)', days: 30 },
+        { label: 'Yearly (365d)', days: 365 }
+      ];
+
+      let rowsHtml = '';
+      periods.forEach(p => {
+        const expBlk = (expectedBlocksPerDay * p.days).toFixed(2);
+        const sGain = compound
+          ? userStake * (Math.pow(1 + dailyRate, p.days) - 1)
+          : userStake * dailyRate * p.days;
+        const pGain = compound
+          ? userStake * (Math.pow(1 + netDailyPoolRate, p.days) - 1)
+          : userStake * netDailyPoolRate * p.days;
+
+        rowsHtml += `
+          <tr>
+            <td><strong>${p.label}</strong></td>
+            <td class="num">${expBlk}</td>
+            <td class="num" style="color:var(--cyan);">+${sGain.toFixed(3)} ZANO</td>
+            <td class="num" style="color:var(--emerald);">+${pGain.toFixed(3)} ZANO</td>
+            <td style="color:var(--text-secondary); font-size:12px;">Solo: Variable / Pool: Smooth</td>
+          </tr>
+        `;
+      });
+      document.getElementById('breakdownBody').innerHTML = rowsHtml;
+
+      drawChart(userStake, dailyRate, totalDays);
+    }
+
+    function drawChart(startBal, dailyRate, totalDays) {
+      const svg = document.getElementById('growthChart');
+      const steps = 12;
+      const compPts = [];
+      const simpPts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const d = (totalDays * i) / steps;
+        compPts.push(startBal * Math.pow(1 + dailyRate, d));
+        simpPts.push(startBal * (1 + dailyRate * d));
+      }
+
+      const minVal = startBal;
+      const maxVal = Math.max(compPts[steps], startBal * 1.001);
+      const w = 540, h = 135, padL = 10, padR = 10, padT = 18, padB = 20;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const toCoords = (arr) => arr.map((v, idx) => {
+        const x = padL + (idx / steps) * plotW;
+        const y = padT + plotH - ((v - minVal) / (maxVal - minVal)) * plotH;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      const compLine = toCoords(compPts);
+      const simpLine = toCoords(simpPts);
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#1e293b" stroke-width="1"/>
+        <polyline fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4" points="${simpLine}" />
+        <polyline fill="none" stroke="#00e5ff" stroke-width="2.5" points="${compLine}" />
+        <text x="${padL}" y="12" fill="#94a3b8" font-size="11">Cyan: Compounded Growth | Dashed: Simple APR</text>
+        <text x="${w - padR}" y="12" text-anchor="end" fill="#00e5ff" font-size="11" font-weight="700">
+          Max: ${compPts[steps].toLocaleString('en-US', { maximumFractionDigits: 1 })} ZANO
+        </text>
+      `;
+    }
+
+    recalc();
+  </script>
+</body>
+</html>
